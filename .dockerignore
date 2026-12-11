@@ -1,0 +1,7 @@
+.git
+.env
+.idea
+.sonar
+.settings
+target/*
+!target/timesheet-devops-1.0.jar
