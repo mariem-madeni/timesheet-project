@@ -4,7 +4,6 @@ import java.util.List;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import tn.esprit.spring.entities.User;
@@ -13,83 +12,77 @@ import tn.esprit.spring.repository.UserRepository;
 @Service
 public class UserServiceImpl implements IUserService {
 
-	@Autowired
-	UserRepository userRepository;
+    private final UserRepository userRepository;
 
+    private static final Logger l =
+            LogManager.getLogger(UserServiceImpl.class);
 
+    public UserServiceImpl(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
 
-	private static final Logger l = LogManager.getLogger(UserServiceImpl.class);
+    @Override
+    public List<User> retrieveAllUsers() {
+        return userRepository.findAll();
+    }
 
-	@Override
-	public List<User> retrieveAllUsers() { 
+    @Override
+    public User addUser(User u) {
+        User utilisateur = null;
 
-		return null;
-	}
+        try {
+            l.info("Starting addUser()");
+            utilisateur = userRepository.save(u);
+            l.info("Finished addUser()");
 
+        } catch (Exception e) {
+            l.error("Error in addUser()", e);
+        }
 
-	@Override
-	public User addUser(User u) {
+        return utilisateur;
+    }
 
-		User utilisateur = null; 
+    @Override
+    public User updateUser(User u) {
+        User userUpdated = null;
 
-		try {
-			// TODO Log à ajouter en début de la méthode 
-			utilisateur = userRepository.save(u); 
-			// TODO Log à ajouter à la fin de la méthode 
+        try {
+            l.info("Starting updateUser()");
+            userUpdated = userRepository.save(u);
+            l.info("Finished updateUser()");
 
-		} catch (Exception e) {
-			// TODO log ici : l....("error in addUser() : " + e);
-		}
+        } catch (Exception e) {
+            l.error("Error in updateUser()", e);
+        }
 
-		return utilisateur; 
-	}
+        return userUpdated;
+    }
 
-	@Override 
-	public User updateUser(User u) {
+    @Override
+    public void deleteUser(String id) {
 
-		User userUpdated = null; 
-		User u_saved = null; 
+        try {
+            l.info("Starting deleteUser()");
+            userRepository.deleteById(Long.parseLong(id));
+            l.info("Finished deleteUser()");
 
-		
-		try {
-			// TODO Log à ajouter en début de la méthode 
-			userUpdated = userRepository.save(u); 
-			// TODO Log à ajouter à la fin de la méthode 
+        } catch (Exception e) {
+            l.error("Error in deleteUser()", e);
+        }
+    }
 
-		} catch (Exception e) {
-			// TODO log ici : l....("error in updateUser() : " + e);
-		}
+    @Override
+    public User retrieveUser(String id) {
+        User u = null;
 
-		return userUpdated; 
-	}
+        try {
+            u = userRepository.findById(Long.parseLong(id))
+                    .orElse(null);
 
-	@Override
-	public void deleteUser(String id) {
+        } catch (Exception e) {
+            l.error("Error in retrieveUser()", e);
+        }
 
-		try {
-			// TODO Log à ajouter en début de la méthode 
-			userRepository.deleteById(Long.parseLong(id)); 
-			// TODO Log à ajouter à la fin de la méthode 
-
-		} catch (Exception e) {
-			// TODO log ici : l....("error in deleteUser() : " + e);
-		}
-
-	}
-
-	@Override
-	public User retrieveUser(String id) {
-		User u = null;
-		try {
-			u =  userRepository.findById(Long.parseLong(id)).get();
-
-		} catch (Exception e) {
-		}
-
-		return u;
-	}
-
-	
-	
-	
+        return u;
+    }
 }

@@ -3,8 +3,12 @@ package tn.esprit.spring.control;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
+import tn.esprit.spring.dto.UserDTO;
 import tn.esprit.spring.entities.User;
+import tn.esprit.spring.entities.Role;
 import tn.esprit.spring.services.IUserService;
 
 @RestController
@@ -17,34 +21,67 @@ public class UserRestControl {
         this.userService = userService;
     }
 
-    // Retrieve all users
     @GetMapping("/retrieve-all-users")
     public List<User> retrieveAllUsers() {
         return userService.retrieveAllUsers();
     }
 
-    // Retrieve user by ID
     @GetMapping("/retrieve-user/{user-id}")
-    public User retrieveUser(@PathVariable("user-id") String userId) {
+    public User retrieveUser(
+            @PathVariable("user-id") String userId) {
+
         return userService.retrieveUser(userId);
     }
 
-    // Ajouter User
     @PostMapping("/add-user")
-    public User addUser(@RequestBody User u) {
-        User user = userService.addUser(u);
-        return user;
+    public User addUser(@RequestBody UserDTO dto) {
+
+        User user = new User(
+                dto.getFirstName(),
+                dto.getLastName(),
+                dto.getDateNaissance(),
+                Role.TECHNICIEN
+        );
+
+        return userService.addUser(user);
     }
 
-    // Supprimer User
     @DeleteMapping("/remove-user/{user-id}")
-    public void removeUser(@PathVariable("user-id") String userId) {
+    public void removeUser(
+            @PathVariable("user-id") String userId) {
+
         userService.deleteUser(userId);
     }
 
-    // Modifier User
     @PutMapping("/modify-user")
-    public User updateUser(@RequestBody User user) {
+    public User updateUser(@RequestBody UserDTO dto) {
+
+        if (dto.getId() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "User ID is required"
+            );
+        }
+
+        User existingUser = userService.retrieveUser(
+                dto.getId().toString()
+        );
+
+        if (existingUser == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "User not found"
+            );
+        }
+
+        User user = new User(
+                dto.getId(),
+                dto.getFirstName(),
+                dto.getLastName(),
+                dto.getDateNaissance(),
+                existingUser.getRole()
+        );
+
         return userService.updateUser(user);
     }
 }
