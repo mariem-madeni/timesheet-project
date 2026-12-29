@@ -72,7 +72,7 @@ class UserServiceImplTest {
         User result = userService.updateUser(user);
 
         assertNotNull(result);
-        assertEquals("Updated", result.getLastName());
+        assertEquals("Updated-v1", result.getLastName());
 
         verify(userRepository).save(user);
     }

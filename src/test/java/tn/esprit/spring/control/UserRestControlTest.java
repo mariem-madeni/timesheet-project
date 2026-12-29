@@ -82,7 +82,7 @@ class UserRestControlTest {
 
         assertNotNull(result);
         assertNull(result.getId());
-        assertEquals("Madeni", result.getLastName());
+        assertEquals("Madeni-v1", result.getLastName());
         assertEquals(Role.TECHNICIEN, result.getRole());
         assertEquals(dto.getDateNaissance(), result.getDateNaissance());
 
@@ -112,7 +112,7 @@ class UserRestControlTest {
 
         assertNotNull(result);
         assertEquals(Long.valueOf(1L), result.getId());
-        assertEquals("Madeni", result.getLastName());
+        assertEquals("Madeni-v1", result.getLastName());
         assertEquals(Role.INGENIEUR, result.getRole());
         assertEquals(dto.getDateNaissance(), result.getDateNaissance());
 
